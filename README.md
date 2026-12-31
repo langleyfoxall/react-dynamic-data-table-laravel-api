@@ -66,6 +66,30 @@ if (document.getElementById('example')) {
 }
 ```
 
+### Custom sorting
+
+Use `overrideOrderByLogic` to map a table field to a sorting callback. For example, if the
+`User` model has a `full_name` accessor, sort by the underlying columns before pagination.
+
+```php
+return (new DataTableResponder(User::class, $request))
+    ->overrideOrderByLogic([
+        'full_name' => function ($query, $direction) {
+            $query->orderBy('last_name', $direction)
+                  ->orderBy('first_name', $direction);
+        },
+    ])
+    ->respond();
+```
+
+With `orderByField=full_name&orderByDirection=desc`, the callback receives the current
+query builder and `desc`. Modify the builder directly. The callback's return value is
+ignored. The direction must be `asc` or `desc` (case-insensitive). Fields without an
+override use the default `orderBy` behavior.
+
+An accessor with an override is omitted from `disallow_ordering_by` in the response
+metadata. Pass all overrides in one array because each call replaces the previous map.
+
 ### Without a model
 
 Sometimes you need to create a table of data for which there is no model (and the data is some kind of aggregation, so a model would not be appropriate).
